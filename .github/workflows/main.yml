@@ -1,5 +1,7 @@
 name: build
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -14,7 +16,6 @@ jobs:
           gradle-version: '8.10'
       - run: unzip -o -q "$(ls *ESP*.zip | head -n 1)"
       - run: gradle build -p PlayerTracersUI
-      - uses: actions/upload-artifact@v4
-        with:
-          name: DKV-mod
-          path: PlayerTracersUI/build/libs/*.jar
+      - run: gh release create "v${{ github.run_number }}" PlayerTracersUI/build/libs/DKV-1.2.0.jar --title "DKV mod" --notes "Fabric 1.21"
+        env:
+          GH_TOKEN: ${{ github.token }}
